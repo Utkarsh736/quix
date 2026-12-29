@@ -1,0 +1,28 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "quix"
+version = "0.1.0"
+description = "Turn a local project and a short brief into an editable landing page."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "jinja2",
+    "pydantic>=2",
+    "typer",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+quix = "quix.cli:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/quix"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

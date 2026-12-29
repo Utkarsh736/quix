@@ -1,0 +1,78 @@
+{
+  "$defs": {
+    "FileEntry": {
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "size": {
+          "title": "Size",
+          "type": "integer"
+        },
+        "sha256": {
+          "default": "",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "kind": {
+          "default": "text",
+          "enum": [
+            "docs",
+            "data",
+            "code",
+            "image",
+            "text",
+            "binary"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "excerpt": {
+          "default": "",
+          "title": "Excerpt",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "size"
+      ],
+      "title": "FileEntry",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "project_name": {
+      "title": "Project Name",
+      "type": "string"
+    },
+    "fingerprint": {
+      "title": "Fingerprint",
+      "type": "string"
+    },
+    "files": {
+      "items": {
+        "$ref": "#/$defs/FileEntry"
+      },
+      "title": "Files",
+      "type": "array"
+    },
+    "file_count": {
+      "default": 0,
+      "title": "File Count",
+      "type": "integer"
+    },
+    "total_size": {
+      "default": 0,
+      "title": "Total Size",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "project_name",
+    "fingerprint"
+  ],
+  "title": "ProjectContext",
+  "type": "object"
+}

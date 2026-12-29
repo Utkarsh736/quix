@@ -1,0 +1,182 @@
+{
+  "$defs": {
+    "CallToAction": {
+      "properties": {
+        "label": {
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "href": {
+          "minLength": 1,
+          "title": "Href",
+          "type": "string"
+        }
+      },
+      "required": [
+        "label",
+        "href"
+      ],
+      "title": "CallToAction",
+      "type": "object"
+    },
+    "ContentItem": {
+      "properties": {
+        "heading": {
+          "default": "",
+          "title": "Heading",
+          "type": "string"
+        },
+        "text": {
+          "default": "",
+          "title": "Text",
+          "type": "string"
+        },
+        "image": {
+          "default": "",
+          "title": "Image",
+          "type": "string"
+        }
+      },
+      "title": "ContentItem",
+      "type": "object"
+    },
+    "ContentSection": {
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "pattern": "^[a-z0-9][a-z0-9-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "default": "about",
+          "enum": [
+            "features",
+            "about",
+            "list",
+            "quote",
+            "gallery",
+            "contact"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "title": {
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "body": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Body",
+          "type": "array"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/$defs/ContentItem"
+          },
+          "title": "Items",
+          "type": "array"
+        },
+        "source_refs": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Source Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "title"
+      ],
+      "title": "ContentSection",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "brand": {
+      "minLength": 1,
+      "title": "Brand",
+      "type": "string"
+    },
+    "title": {
+      "minLength": 1,
+      "title": "Title",
+      "type": "string"
+    },
+    "description": {
+      "default": "",
+      "title": "Description",
+      "type": "string"
+    },
+    "hero_headline": {
+      "minLength": 1,
+      "title": "Hero Headline",
+      "type": "string"
+    },
+    "hero_subheadline": {
+      "default": "",
+      "title": "Hero Subheadline",
+      "type": "string"
+    },
+    "hero_eyebrow": {
+      "default": "",
+      "title": "Hero Eyebrow",
+      "type": "string"
+    },
+    "primary_cta": {
+      "$ref": "#/$defs/CallToAction"
+    },
+    "secondary_cta": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/CallToAction"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "sections": {
+      "items": {
+        "$ref": "#/$defs/ContentSection"
+      },
+      "minItems": 1,
+      "title": "Sections",
+      "type": "array"
+    },
+    "footer_text": {
+      "default": "",
+      "title": "Footer Text",
+      "type": "string"
+    },
+    "assets": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Assets",
+      "type": "array"
+    },
+    "assumptions": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Assumptions",
+      "type": "array"
+    }
+  },
+  "required": [
+    "brand",
+    "title",
+    "hero_headline",
+    "primary_cta",
+    "sections"
+  ],
+  "title": "PageContent",
+  "type": "object"
+}

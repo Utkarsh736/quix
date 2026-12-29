@@ -1,0 +1,104 @@
+{
+  "$defs": {
+    "Palette": {
+      "properties": {
+        "base": {
+          "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+          "title": "Base",
+          "type": "string"
+        },
+        "surface": {
+          "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+          "title": "Surface",
+          "type": "string"
+        },
+        "ink": {
+          "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+          "title": "Ink",
+          "type": "string"
+        },
+        "accent": {
+          "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+          "title": "Accent",
+          "type": "string"
+        },
+        "muted": {
+          "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+          "title": "Muted",
+          "type": "string"
+        }
+      },
+      "required": [
+        "base",
+        "surface",
+        "ink",
+        "accent",
+        "muted"
+      ],
+      "title": "Palette",
+      "type": "object"
+    },
+    "Typography": {
+      "properties": {
+        "display": {
+          "minLength": 1,
+          "title": "Display",
+          "type": "string"
+        },
+        "body": {
+          "minLength": 1,
+          "title": "Body",
+          "type": "string"
+        },
+        "mono": {
+          "default": "ui-monospace, SFMono-Regular, Menlo, monospace",
+          "title": "Mono",
+          "type": "string"
+        }
+      },
+      "required": [
+        "display",
+        "body"
+      ],
+      "title": "Typography",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "palette": {
+      "$ref": "#/$defs/Palette"
+    },
+    "typography": {
+      "$ref": "#/$defs/Typography"
+    },
+    "layout_variant": {
+      "default": "left",
+      "enum": [
+        "left",
+        "center",
+        "split",
+        "editorial"
+      ],
+      "title": "Layout Variant",
+      "type": "string"
+    },
+    "radius": {
+      "default": "12px",
+      "title": "Radius",
+      "type": "string"
+    },
+    "principles": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Principles",
+      "type": "array"
+    }
+  },
+  "required": [
+    "palette",
+    "typography"
+  ],
+  "title": "DesignSpec",
+  "type": "object"
+}
