@@ -1,74 +1,58 @@
 # Quix
 
-Quix turns a local project and a short brief into an editable, standalone landing page.
-An agent does the creative work (brief, design, copy) following the bundled skill; the
-Python CLI underneath does the mechanical work (project inventory, validation, rendering,
-preview, QA). No API key is required in v1.
+Quix turns a local project and a short brief into a landing page you can edit.
 
-## Requirements
+You point Quix at a project folder and describe what you want. Quix reads the files, drafts a brief and a design, and builds the page. You open a preview in your browser. You ask for changes. Quix rebuilds the page.
 
-- Python 3.11+
-- [uv](https://docs.astral.sh/uv/) (recommended)
+The page lands in `output/site/` as plain HTML, CSS, and JavaScript. Host those files anywhere. No API key required.
 
-## Quick start with an agent
+## Use Quix with your coding agent
 
-1. Install the skill: copy or symlink `skills/quix/` into your agent's skills folder
-   (for example `~/.agents/skills/quix` or a project's `.agents/skills/quix`).
-2. In the target project, ask your agent to use quix, e.g. *"make a landing page for
-   this project"* — the skill walks through context → brief → design spec → render →
-   QA and opens a local preview.
+1. Copy `skills/quix/` into your agent skills folder, such as `~/.agents/skills/quix`.
+2. Open your project in your agent.
+3. Ask: "Make a landing page for this project with Quix."
 
-## Quick start manually
+Your agent runs the Quix commands and fills the brief, design, and copy files with facts from your project.
 
-From the quix repo root:
+## Run Quix yourself
+
+You need Python 3.11+ and [uv](https://docs.astral.sh/uv/).
 
 ```bash
 uv sync
 cp -r fixtures/sample-project /tmp/marigold
 cd /tmp/marigold
-
 uv run --project /path/to/quix quix context .
-uv run --project /path/to/quix quix brief init        # edit .quix/brief.md, remove TODOs
-uv run --project /path/to/quix quix brief check
-uv run --project /path/to/quix quix spec init         # edit .quix/design-spec.json
-uv run --project /path/to/quix quix content init      # edit .quix/content.json
+uv run --project /path/to/quix quix brief init
+uv run --project /path/to/quix quix spec init
+uv run --project /path/to/quix quix content init
 uv run --project /path/to/quix quix render
 uv run --project /path/to/quix quix qa
-uv run --project /path/to/quix quix preview           # http://127.0.0.1:8000/
+uv run --project /path/to/quix quix preview
 ```
 
-If quix is installed (`uv tool install` / pip), drop the `uv run --project ...` prefix
-and just run `quix ...`.
+Edit the files in `.quix/` between steps. Replace the `TODO` lines in `brief.md`. Replace the starter text in `design-spec.json` and `content.json` with real content from your project. Run `quix brief check`, `quix spec check`, and `quix content check` to catch mistakes.
 
-## What gets generated
+If you install Quix with `uv tool install` or pip, run `quix` with no prefix.
 
-In the target project:
+## What you get
 
-| Path | What |
-|---|---|
-| `.quix/project-context.json` | Deterministic file inventory with hashes and excerpts (cached by fingerprint) |
-| `.quix/brief.md` | Goal, audience, facts, constraints — filled by you/agent |
-| `.quix/design-spec.json` | Palette, typography, layout variant, principles |
-| `.quix/content.json` | Page copy, sections (with `source_refs`), assets, assumptions |
-| `.quix/qa-report.json` | Static QA result |
-| `output/site/` | Standalone editable `index.html` + `style.css` + `app.js` + `assets/` |
+- `.quix/brief.md`: your goal, audience, facts, and constraints
+- `.quix/design-spec.json`: colors, typefaces, and layout choices
+- `.quix/content.json`: headlines, sections, and assets for the page
+- `output/site/`: the finished page
 
-Facts on the page must trace back to project files or the brief; anything assumed is
-listed under `assumptions` in `content.json`, never invented silently.
+Quix lists project files in `.quix/project-context.json` and writes check results to `.quix/qa-report.json`. Page facts come from your project files and your brief. Quix records guesses in `assumptions` inside `content.json` so you can spot and correct them.
 
-Refinement loop: edit the spec/content JSON, re-run `quix render` and `quix qa`.
-Hand-edits in `output/site/` are overwritten by rendering.
+To refine the page, edit `design-spec.json` or `content.json` and run `quix render` and `quix qa` again. Hand edits in `output/site/` disappear on the next render.
 
-## Scope of v1
+## Status
 
-In: landing pages from a local project + brief, agent-driven, CLI-enforced pipeline.
-Later (not yet): reference picking and multiple design directions, standalone generation
-via a model API, slides/decks/PDF renderers, a web workbench UI, remote ingestion.
+Version 1 makes landing pages from local projects. Design directions, slides, decks, and a web interface come later.
 
 ## Development
 
 ```bash
 uv sync --extra dev
 uv run pytest -q
-uv run quix schemas schemas   # regenerate schemas/*.json after model changes
 ```
