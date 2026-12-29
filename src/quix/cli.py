@@ -10,6 +10,8 @@ from quix.context import refresh_context
 from quix.errors import QuixError
 from quix.models import DesignSpec, PageContent, ProjectContext, QAResult
 from quix.paths import paths_for
+from quix.render import render_site
+from quix.spec import init_content, init_spec, load_content, load_spec
 
 app = typer.Typer(
     name="quix",
@@ -86,6 +88,65 @@ def brief_check(
             typer.echo(f"brief: {problem}", err=True)
         raise typer.Exit(1)
     typer.echo("brief ok")
+
+
+def _file_command(kind: str, root: Path, force: bool, check_only: bool) -> None:
+    paths = paths_for(root)
+    try:
+        if kind == "spec":
+            target, init_fn, load_fn = paths.spec_file, init_spec, load_spec
+        else:
+            target, init_fn, load_fn = paths.content_file, init_content, load_content
+        if check_only:
+            load_fn(target)
+            typer.echo(f"{kind} ok: {target}")
+        else:
+            typer.echo(f"wrote {init_fn(target, force=force)}")
+    except QuixError as exc:
+        typer.echo(f"Error: {exc}", err=True)
+        raise typer.Exit(1)
+
+
+def _register_file_commands(name: str, kind: str) -> None:
+    sub = typer.Typer(help=f"Manage .quix/{'design-spec.json' if kind == 'spec' else 'content.json'}.", no_args_is_help=True)
+
+    @sub.command("init")
+    def _init(
+        root: Annotated[Path, typer.Option("--root", help="Project directory.")] = Path("."),
+        force: Annotated[bool, typer.Option("--force")] = False,
+    ) -> None:
+        _file_command(kind, root, force, check_only=False)
+
+    @sub.command("check")
+    def _check(
+        root: Annotated[Path, typer.Option("--root", help="Project directory.")] = Path("."),
+    ) -> None:
+        _file_command(kind, root, False, check_only=True)
+
+    app.add_typer(sub, name=name)
+
+
+_register_file_commands("spec", "spec")
+_register_file_commands("content", "content")
+
+
+@app.command()
+def render(
+    root: Annotated[Path, typer.Option("--root", help="Project directory.")] = Path("."),
+    spec: Annotated[Optional[Path], typer.Option("--spec", help="Design spec JSON.")] = None,
+    content: Annotated[Optional[Path], typer.Option("--content", help="Page content JSON.")] = None,
+    out: Annotated[Path, typer.Option("--out", help="Output site directory.")] = Path("output/site"),
+) -> None:
+    """Render the landing page from .quix/design-spec.json + .quix/content.json."""
+    paths = paths_for(root)
+    out_dir = out if out.is_absolute() else paths.root / out
+    try:
+        outputs = render_site(paths.root, spec or paths.spec_file, content or paths.content_file, out_dir)
+    except QuixError as exc:
+        typer.echo(f"Error: {exc}", err=True)
+        raise typer.Exit(1)
+    for output in outputs:
+        typer.echo(f"wrote {output}")
 
 
 @app.command()

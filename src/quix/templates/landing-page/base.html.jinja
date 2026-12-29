@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ content.title }}</title>
+<meta name="description" content="{{ content.description }}">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body class="layout-{{ spec.layout_variant }}">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="#top">{{ content.brand }}</a>
+    <button id="menu-button" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav id="site-nav" aria-label="Sections">
+      <ul>
+        {% for section in content.sections %}
+        <li><a href="#{{ section.id }}">{{ section.title }}</a></li>
+        {% endfor %}
+      </ul>
+      <a class="button" href="{{ content.primary_cta.href }}">{{ content.primary_cta.label }}</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+  <section class="hero" id="top">
+    <div class="wrap hero-inner">
+      {% if spec.layout_variant == "split" %}
+      <div class="hero-lead">
+        {% if content.hero_eyebrow %}<p class="eyebrow">{{ content.hero_eyebrow }}</p>{% endif %}
+        <h1>{{ content.hero_headline }}</h1>
+      </div>
+      <div class="hero-side">
+        {% if content.hero_subheadline %}<p class="lede">{{ content.hero_subheadline }}</p>{% endif %}
+        <div class="hero-actions">
+          <a class="button" href="{{ content.primary_cta.href }}">{{ content.primary_cta.label }}</a>
+          {% if content.secondary_cta %}<a class="button ghost" href="{{ content.secondary_cta.href }}">{{ content.secondary_cta.label }}</a>{% endif %}
+        </div>
+      </div>
+      {% else %}
+      {% if content.hero_eyebrow %}<p class="eyebrow">{{ content.hero_eyebrow }}</p>{% endif %}
+      <h1>{{ content.hero_headline }}</h1>
+      {% if content.hero_subheadline %}<p class="lede">{{ content.hero_subheadline }}</p>{% endif %}
+      <div class="hero-actions">
+        <a class="button" href="{{ content.primary_cta.href }}">{{ content.primary_cta.label }}</a>
+        {% if content.secondary_cta %}<a class="button ghost" href="{{ content.secondary_cta.href }}">{{ content.secondary_cta.label }}</a>{% endif %}
+      </div>
+      {% endif %}
+    </div>
+  </section>
+  {% for section in content.sections %}
+  <section class="section section-{{ section.kind }}" id="{{ section.id }}">
+    <div class="wrap">
+      <h2>{{ section.title }}</h2>
+      {% for paragraph in section.body %}<p>{{ paragraph }}</p>{% endfor %}
+      {% if section['items'] %}
+      <div class="items">
+        {% for item in section['items'] %}
+        <article class="item">
+          {% if item.image %}<img src="{{ item.image }}" alt="{{ item.heading }}">{% endif %}
+          {% if item.heading %}<h3>{{ item.heading }}</h3>{% endif %}
+          {% if item.text %}<p>{{ item.text }}</p>{% endif %}
+        </article>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+  </section>
+  {% endfor %}
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <p>{{ content.footer_text or content.brand }}</p>
+  </div>
+</footer>
+</body>
+</html>
