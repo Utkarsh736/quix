@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="420" viewBox="0 0 640 420" role="img" aria-label="Abstract pottery shapes">
+  <rect width="640" height="420" fill="#E8DFD2"/>
+  <circle cx="230" cy="200" r="90" fill="#B56545"/>
+  <rect x="360" y="130" width="170" height="170" rx="18" fill="#6B7F5E"/>
+  <path d="M120 340 Q320 280 520 340 L520 420 L120 420 Z" fill="#8A6B4F"/>
+</svg>
