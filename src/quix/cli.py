@@ -11,6 +11,8 @@ from quix.errors import QuixError
 from quix.models import DesignSpec, PageContent, ProjectContext, QAResult
 from quix.paths import paths_for
 from quix.render import render_site
+from quix.preview import serve_site
+from quix.qa import run_qa
 from quix.spec import init_content, init_spec, load_content, load_spec
 
 app = typer.Typer(
@@ -147,6 +149,44 @@ def render(
         raise typer.Exit(1)
     for output in outputs:
         typer.echo(f"wrote {output}")
+
+
+@app.command()
+def preview(
+    site: Annotated[Path, typer.Argument(help="Built site directory.")] = Path("output/site"),
+    root: Annotated[Path, typer.Option("--root", help="Project directory.")] = Path("."),
+    port: Annotated[int, typer.Option("--port")] = 8000,
+    no_open: Annotated[bool, typer.Option("--no-open", help="Do not open a browser.")] = False,
+) -> None:
+    """Serve a built site locally on 127.0.0.1."""
+    paths = paths_for(root)
+    directory = site if site.is_absolute() else paths.root / site
+    try:
+        serve_site(directory, port=port, open_browser=not no_open)
+    except QuixError as exc:
+        typer.echo(f"Error: {exc}", err=True)
+        raise typer.Exit(1)
+
+
+@app.command()
+def qa(
+    site: Annotated[Path, typer.Argument(help="Built site directory.")] = Path("output/site"),
+    root: Annotated[Path, typer.Option("--root", help="Project directory.")] = Path("."),
+    report: Annotated[Optional[Path], typer.Option("--report", help="Report JSON path.")] = None,
+) -> None:
+    """Run static QA checks on a built site; writes .quix/qa-report.json."""
+    paths = paths_for(root)
+    directory = site if site.is_absolute() else paths.root / site
+    result = run_qa(directory)
+    report_path = report or paths.qa_report
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+    report_path.write_text(result.model_dump_json(indent=2) + "\n", encoding="utf-8")
+    for check in result.checks:
+        suffix = f" — {check.detail}" if check.detail else ""
+        typer.echo(f"{check.status.upper():4} {check.name}{suffix}")
+    typer.echo(f"wrote {report_path}")
+    if not result.passed:
+        raise typer.Exit(1)
 
 
 @app.command()
